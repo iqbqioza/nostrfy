@@ -127,3 +127,10 @@ brotli = "9"
 # Match axum's tokio-tungstenite version so the test client does not pull a
 # second copy; the tests only use ws://, so no TLS feature is needed.
 tokio-tungstenite = "0.30"
+
+# On macOS, LMDB locks with SysV semaphores, and a process can only hold 10 of
+# these locks at once (`kern.sysv.semume`). The tests open enough environments
+# to go over it, and the read that fails makes `Relay::new` exit the whole test
+# process. Tests only: the relay opens one environment and keeps its lock type.
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+heed = { version = "0.21", default-features = false, features = ["posix-sem"] }
