@@ -3551,6 +3551,8 @@ name = \"nostrfy\"\n",
             .join(format!("{:x}-{id}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
+        // On macOS the temp dir is behind a symlink, which the code under test resolves.
+        let dir = dir.canonicalize().unwrap();
         let config_path = dir.join("nostrfy.toml");
         // Syntactically broken TOML (strict loading must fail), with
         // intact `[daemon]` lines the lenient reader must still find.
