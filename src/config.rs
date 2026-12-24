@@ -3951,6 +3951,8 @@ max_log_files = 2
         cfg.server.assets_dir = "./assets".into();
         let dir = std::env::temp_dir().join("nostrfy-abs-test");
         let _ = std::fs::create_dir_all(&dir);
+        // On macOS the temp dir is behind a symlink, which the code under test resolves.
+        let dir = dir.canonicalize().unwrap();
         let cfg_path = dir.join("nostrfy.toml");
         cfg.absolutize_paths(&cfg_path);
         assert!(
